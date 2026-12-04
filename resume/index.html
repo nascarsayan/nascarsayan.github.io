@@ -270,7 +270,7 @@
   </header>
 
   <section class="intro" data-reveal>
-    <p>Cluster platform at Cerebras, working on GPUs and disaggregated inference. I build deterministic guardrails, validation harnesses, and realistic virtual environments so engineers and AI agents iterate fast without waiting on physical hardware. Learning deep learning, LLMs and GPUs from first principles.</p>
+    <p>Cluster platform at Cerebras (GPUs &amp; disaggregated inference). I engineer the environment around AI: deterministic guardrails and near-production validation environments so AI agents and humans iterate fast and verify their own work. Learning deep learning, LLMs and GPUs from first principles.</p>
   </section>
 
   <h2>Experience</h2>
@@ -285,7 +285,7 @@
       <li><b>GPU bring-up for disaggregated inference</b>: NVIDIA GPU Operator as a platform app, ARM64 ports for DGX Spark, simulated NVL72 racks, and AMD MI355X onboarding; built <b>AmdSim</b> (inspired by mokka) to test the AMD GPU operator, metrics, and health monitors locally and in CI without physical hardware.</li>
       <li>Owned <b>Akeyless secrets management</b> end to end: automated install, injector delivery, safe across blue-green upgrades and domain changes; scale-tested to <b>2,000 pods</b> with on-call runbooks.</li>
       <li>Converted core services off imperative installs to <b>Helm + Argo CD</b> (control plane, job operator, ping mesh, webhook → Kyverno), backed by <b>snapdiff</b> (Go k8s state-diff) and parity harnesses.</li>
-      <li><b>Virtual cluster &amp; agent workflows</b>: fast-booting Alpine Firecracker VMs matching real cluster data, storage, and networking for local/CI iteration by engineers and AI agents; team Argo skills (+3k lines).</li>
+      <li><b>Agentic environments &amp; virtual cluster</b>: fast-booting Alpine Firecracker VMs mirroring real data, storage, and networking so AI agents and humans self-validate without hardware; Argo skills (+3k LoC).</li>
       <li><b>Upgrades &amp; reliability</b>: blue-green upgrades (per-batch node groups, safe cancel, clear failure states), node readiness controller + coordinated containerd/kubelet restarts, CephFS fix, HAProxy checks.</li>
     </ul>
     <details class="more web-only">

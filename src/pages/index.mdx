@@ -18,7 +18,7 @@ import Card from '@/components/content/Card.astro';
 import Badge from '@/components/content/Badge.astro';
 import Fold from '@/components/content/Fold.astro';
 
-Cluster platform at Cerebras, working on GPU infrastructure and disaggregated inference. I focus on deterministic guardrails, validation harnesses, and realistic virtual environments that let engineers and AI agents iterate fast without waiting on physical hardware. Lean tools over bloated ones, with real UX care, even CLIs. Currently learning deep learning, LLMs and GPUs from first principles.
+Cluster platform at Cerebras, working on GPUs and disaggregated inference. I engineer the environment around AI: deterministic guardrails, clear guidelines, and near-production validation environments so AI agents and humans iterate fast and verify their own work. Learning deep learning, LLMs and GPUs from first principles.
 
 ## Experience
 
@@ -31,7 +31,7 @@ Cluster platform at Cerebras, working on GPU infrastructure and disaggregated in
 - **AmdSim**: built a simulated AMD GPU environment (inspired by mokka) to test the GPU operator, metrics, and monitors locally and in CI without physical hardware.
 - Owned **Akeyless secrets management** end to end: automated install, injector delivery, safe across blue-green upgrades and domain changes. Scale-tested to **2,000 pods**; on-call runbooks.
 - Converted large core services off imperative installs to **Helm + Argo CD** (control-plane service, workload operator, network health-check mesh, admission webhook → Kyverno), backed by validation tools and harnesses like **snapdiff** (Go k8s state-diff) to prove parity.
-- **Virtual cluster & agent workflows**: built fast-booting Alpine Firecracker VMs replicating real cluster data, storage, and networking for rapid local/CI iteration by engineers and AI agents; team agent skills (+3k lines) and conversion guides.
+- **Agentic environments & virtual cluster**: built fast-booting Alpine Firecracker VMs mirroring production data, storage, and networking so AI agents and humans self-validate changes in agentic loops without real hardware; authored team Argo skills (+3k lines) and agent guardrails.
 - **Upgrades & reliability**: blue-green upgrade workflows (per-batch node groups, clear failure states, safe cancel, no duplicate runs), node readiness controller + coordinated containerd/kubelet restarts, CephFS mount fix, registry health checks via HAProxy.
 - 70+ merged PRs, ~370 commits, 100+ tickets, 70+ design docs and runbooks in 15 months.
 
