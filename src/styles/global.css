@@ -1,19 +1,11 @@
 @import '@fontsource-variable/albert-sans';
 @import '@fontsource-variable/jetbrains-mono';
+@import './typography.css';
 
 /* ==========================================================================
    Design tokens
    ========================================================================== */
 :root {
-  --font-family: 'Albert Sans Variable', system-ui, sans-serif;
-  --font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  /* Aliases some components use; keep them on the site fonts (not the system monospace). */
-  --font-mono: var(--font-family-mono);
-  --font-sans: var(--font-family);
-  --font-weight-light: 400;
-  --font-weight-medium: 500;
-  --font-weight-bold: 600;
-
   --viewport-padding: 32px;
   /* Page width (WidthToggle): medium by default; html[data-width='wide'] widens it. */
   /* One column: text, code, tables and callouts share both edges. Medium = a reading-width column. */

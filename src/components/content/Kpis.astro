@@ -18,6 +18,11 @@ const { items } = Astro.props;
 
 <style>
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+  /* Script picks the column count (one row if tiles fit, else balanced rows). */
+  .kpis[data-cols] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  /* Narrow tiles: tighter padding and label, label capped at 3 lines. */
+  .kpis.is-tight .kpi { padding: 10px 12px; }
+  .kpis.is-tight dt { font-size: 0.6875rem; letter-spacing: 0.3px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .kpi { container-type: inline-size; min-width: 0; padding: 12px 16px; border-radius: 0; background: var(--t-bg); border: 1px solid color-mix(in srgb, var(--t-fg) 40%, transparent); }
   dt { font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase; color: var(--color-muted); }
   .value { margin: 4px 0 0; font-size: clamp(0.95rem, 14cqi, 1.75rem); white-space: nowrap; overflow: hidden; font-weight: var(--font-weight-medium); line-height: 1.2; color: var(--t-fg); }
@@ -42,8 +47,24 @@ const { items } = Astro.props;
     }
     values.forEach((el) => (el.style.fontSize = `${min}px`));
   };
+  // Columns: one row when every tile fits at MIN_TILE, else the fewest rows with
+  // tiles spread evenly (6 tiles that fit 5 → 3 + 3, never 5 + 1), so the last row
+  // is about half full or more.
+  const MIN_TILE = 128; // px, squeezed (tight) tile
+  const TIGHT_BELOW = 150; // px tile width that switches to the tight style
+  const layout = (row: HTMLElement) => {
+    const n = row.children.length;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const w = row.clientWidth;
+    if (!n || !w) return;
+    const fit = Math.max(1, Math.floor((w + gap) / (MIN_TILE + gap)));
+    const cols = n <= fit ? n : Math.ceil(n / Math.ceil(n / fit));
+    row.dataset.cols = String(cols);
+    row.style.setProperty('--cols', String(cols));
+    row.classList.toggle('is-tight', (w - gap * (cols - 1)) / cols < TIGHT_BELOW);
+  };
   const rows = [...document.querySelectorAll<HTMLElement>('.kpis')];
-  const ro = new ResizeObserver((entries) => entries.forEach((e) => fitRow(e.target as HTMLElement)));
+  const ro = new ResizeObserver((entries) => entries.forEach((e) => { const r = e.target as HTMLElement; layout(r); fitRow(r); }));
   rows.forEach((r) => ro.observe(r));
   // Count-up changes the text; fit again once the final values are in.
   addEventListener('load', () => setTimeout(() => rows.forEach(fitRow), 1000));

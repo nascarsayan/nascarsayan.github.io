@@ -1,0 +1,12 @@
+---
+/**
+ * One pane of a <Tabs> layout. `id` is the URL hash that opens it; `title` is
+ * the sidebar label; `hint` is an optional one-line sub-label under it.
+ */
+interface Props { id: string; title: string; hint?: string }
+const { id, title, hint } = Astro.props;
+---
+
+<section class="tb-pane" id={id} data-tab={id} data-title={title} data-hint={hint ?? ''} aria-label={title}>
+  <slot />
+</section>

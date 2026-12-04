@@ -4,8 +4,9 @@
  * Every voice runs through a shared chain that keeps things gentle:
  *   voice → master gain (quiet) → low-pass (rounds off harsh highs) → compressor → speakers
  * Voices use sine/triangle waves with a short attack ramp (no clicks) and
- * exponential decay. Sound starts muted unless the reader enabled it in
- * /settings/; state is mirrored on <html data-sound>.
+ * exponential decay. Sound starts muted on every page load; turning it on is a
+ * click, which is what lets the browser play audio. State is mirrored on
+ * <html data-sound>.
  */
 export type SoundKind =
   | 'menuOpen' | 'menuClose'      // nav dropdowns, dialogs
@@ -16,8 +17,6 @@ export type SoundKind =
   | 'switchOn' | 'switchOff'      // theme toggle
   | 'soundOn' | 'soundOff'        // sound toggle itself
   | 'rise'                        // like button (pass a step for rising pitch)
-  | 'bubble'                      // soft hover blip
-  | 'risingPops'                  // three rising pops on hover (Read more, post cards)
   // Diagram packet flows (diagram-player.ts):
   | 'syn' | 'ack'                 // the request / the reply leaving a box
   | 'ok2xx' | 'c4xx' | 'c5xx'     // the answer that came back
@@ -115,59 +114,6 @@ function rawSweep(from: number, to: number, dur: number, gain: number) {
   osc.stop(t + dur);
 }
 
-/** Damped bubble: a sine whose pitch glides up fast, plus a faint second blip. */
-function bubble() {
-  const { ctx, dest } = out();
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 1100;
-  lp.Q.value = 0.7;
-  lp.connect(dest);
-  const blip = (from: number, to: number, dur: number, gain: number, delay: number) => {
-    const t = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const env = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + dur * 0.6);
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(gain, t + 0.008);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(env).connect(lp);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
-  };
-  blip(210, 460, 0.11, 0.2, 0);
-  blip(340, 640, 0.07, 0.06, 0.05);
-}
-
-/** Voices that can be cut short (e.g. hover sounds when the pointer leaves). */
-const stoppable = new Map<SoundKind, GainNode>();
-
-/** Fade out a stoppable sound that is still ringing. */
-export function stopSound(kind: SoundKind) {
-  const bus = stoppable.get(kind);
-  if (!bus || !ctx) return;
-  stoppable.delete(kind);
-  const t = ctx.currentTime;
-  bus.gain.setValueAtTime(bus.gain.value, t);
-  bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-  setTimeout(() => bus.disconnect(), 60);
-}
-
-/** Three quick pops, stopped early if the pointer leaves. */
-function risingPops() {
-  const { ctx, dest } = out();
-  stopSound('risingPops');
-  const bus = ctx.createGain();
-  bus.connect(dest);
-  stoppable.set('risingPops', bus);
-  const pops: [number, number, number][] = [[620, 900, 0.22], [820, 1200, 0.38], [980, 1400, 0.42]];
-  pops.forEach(([from, to, gain], i) =>
-    tone({ from, to, dur: 0.075, gain, delay: i * 0.12, attack: 0.003, dest: bus }));
-  setTimeout(() => stoppable.get('risingPops') === bus && stoppable.delete('risingPops'), 400);
-}
-
 /** Band-passed noise burst — the soft "flap" whoosh (rising), or falling for a lost packet. */
 function whoosh(dur = 0.22, gain = 0.18, from = 500, to = 1400) {
   const { ctx, dest } = out();
@@ -235,10 +181,6 @@ export function playSound(kind: SoundKind, opts: { step?: number; force?: boolea
     case 'soundOff':
       tone({ from: 659, dur: 0.1, gain: 0.25 });
       return tone({ from: 440, dur: 0.16, gain: 0.25, delay: 0.07 });
-    case 'bubble':
-      return bubble();
-    case 'risingPops':
-      return risingPops();
     // Packet flows: quiet per-hop blips, clearer outcomes.
     case 'syn':
       return tone({ from: 700, to: 940, dur: 0.07, gain: 0.13 });
@@ -285,17 +227,5 @@ export function initSoundClicks() {
   document.addEventListener('click', (e) => {
     const el = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-sound-click]') : null;
     if (el) playSound(el.dataset.soundClick as SoundKind);
-  });
-  document.addEventListener('pointerover', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const el = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-sound-hover]') : null;
-    if (!el || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) return;
-    playSound(el.dataset.soundHover as SoundKind);
-  });
-  document.addEventListener('pointerout', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const el = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-sound-hover]') : null;
-    if (!el || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) return;
-    stopSound(el.dataset.soundHover as SoundKind);
   });
 }

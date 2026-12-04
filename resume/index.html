@@ -270,7 +270,7 @@
   </header>
 
   <section class="intro" data-reveal>
-    <p>Cluster platform at Cerebras, lately GPUs. Use AI effectively to constantly switch to new priority deliverables. Always improving guardrails, hooks and helpers so agents follow rules by design, not skills alone: automate the AI away. Every fix, experiment or feature gets a validation harness: one fast binary, deterministic runs on real or simulated systems. Lean tools over bloated ones (Rust, Go, TypeScript), with real UX care, even CLIs. Currently learning deep learning, LLMs and GPUs from first principles.</p>
+    <p>Cluster platform at Cerebras, working on GPUs and disaggregated inference. I build deterministic guardrails, validation harnesses, and realistic virtual environments so engineers and AI agents iterate fast without waiting on physical hardware. Learning deep learning, LLMs and GPUs from first principles.</p>
   </section>
 
   <h2>Experience</h2>
@@ -280,25 +280,23 @@
       <h3>Cerebras Systems <span class="title">· Software Engineer, Cluster Platform</span></h3>
       <span class="when">Aug 2025 – Present</span>
     </div>
-    <p class="stack">k8s · Helm · Argo CD · Go · Rust · Ceph · Akeyless · Envoy Gateway · NVIDIA GPU Operator</p>
+    <p class="stack">k8s · Helm · Argo CD · Go · Rust · Ceph · Akeyless · Firecracker · NVIDIA GPU Operator</p>
     <ul class="points">
-      <li>Owned <b>Akeyless secrets management</b> end to end: automated install, injector delivery, safe across blue-green upgrades and domain changes. Scale-tested to <b>2,000 pods</b>; on-call runbooks.</li>
-      <li>Moved core services off imperative installs to <b>Helm + Argo</b> (control plane, job operator, ping mesh, webhook → Kyverno). Built a <b>k8s state-diff tool</b> (Go) + parity harness proving both installs match.</li>
-      <li><b>Blue-green upgrades</b>: per-batch node groups, clear failure states, safe cancel, no duplicate runs.</li>
-      <li>Built the <b>node readiness controller</b> + coordinated containerd/kubelet restarts; fixed Ceph restarts corrupting CephFS mounts; NGINX → Envoy Gateway; registry health checks via HAProxy.</li>
-      <li><b>GPU bring-up for disaggregated inference</b>: NVIDIA GPU Operator as a platform app, ARM64 ports for DGX Spark, simulated NVL72 racks to test without hardware, AMD MI355X node onboarding.</li>
-      <li>Team agent skill for Argo conversions (+3k lines) and a guide to common AI conversion mistakes; drive Claude/Codex across tickets, PRs and CI with parallel agents and adversarial AI reviews.</li>
-      <li>70+ merged PRs, ~370 commits, 100+ tickets, 70+ design docs and runbooks in 15 months.</li>
+      <li><b>GPU bring-up for disaggregated inference</b>: NVIDIA GPU Operator as a platform app, ARM64 ports for DGX Spark, simulated NVL72 racks, and AMD MI355X onboarding; built <b>AmdSim</b> (inspired by mokka) to test the AMD GPU operator, metrics, and health monitors locally and in CI without physical hardware.</li>
+      <li>Owned <b>Akeyless secrets management</b> end to end: automated install, injector delivery, safe across blue-green upgrades and domain changes; scale-tested to <b>2,000 pods</b> with on-call runbooks.</li>
+      <li>Converted core services off imperative installs to <b>Helm + Argo CD</b> (control plane, job operator, ping mesh, webhook → Kyverno), backed by <b>snapdiff</b> (Go k8s state-diff) and parity harnesses.</li>
+      <li><b>Virtual cluster &amp; agent workflows</b>: fast-booting Alpine Firecracker VMs matching real cluster data, storage, and networking for local/CI iteration by engineers and AI agents; team Argo skills (+3k lines).</li>
+      <li><b>Upgrades &amp; reliability</b>: blue-green upgrades (per-batch node groups, safe cancel, clear failure states), node readiness controller + coordinated containerd/kubelet restarts, CephFS fix, HAProxy checks.</li>
     </ul>
     <details class="more web-only">
       <summary>More detail</summary>
       <ul class="deep">
+        <li><b>GPUs &amp; AmdSim:</b> GPU operator upgrade test plan, NVSentinel in monitor mode, ARM64 worker fixes from the DGX Spark bring-up, multi-arch builds for Multus and the ping mesh, LLM prefill benchmarks, an AMD vs NVIDIA operator mapping, and <b>AmdSim</b> (inspired by mokka) to exercise AMD GPU operator and exporter metrics in CI without real hardware.</li>
         <li><b>Secrets:</b> packaged Akeyless as a platform app with conditional install; moved services from basic-auth secrets to injector sidecars; gateway and webhook replicas scale with cluster size; injector metrics, log persistence and rotation. Secret paths migrate when a cluster changes its service domain, and auth bindings survive blue-green upgrades. Scale tests at 1.5–2k pods surfaced slow gateway rollouts, which I took to the vendor.</li>
-        <li><b>GitOps:</b> the control-plane service converted in a stacked series of PRs, installer steps moved into Helm hooks; the workload operator from kustomize to Helm + ApplicationSet; cert-manager chart; Kyverno policies replaced a homegrown webhook (net −2k lines); pinned Helm 3.11 → 3.18.</li>
-        <li><b>State-diff tool:</b> snapshots a whole cluster (2,300+ objects) and sorts every difference into noise, expected or wrong. Teammates run it on both sides of big PRs. Paired with greenfield and brownfield regression harnesses on a test cluster.</li>
+        <li><b>GitOps &amp; snapdiff:</b> the control-plane service converted in a stacked series of PRs, installer steps moved into Helm hooks; the workload operator from kustomize to Helm + ApplicationSet; cert-manager chart; Kyverno policies replaced a homegrown webhook (net −2k lines); pinned Helm 3.11 → 3.18. <b>snapdiff</b> snapshots a whole cluster (2,300+ objects) and sorts every difference into noise, expected or wrong, paired with greenfield and brownfield regression harnesses.</li>
+        <li><b>Virtual cluster:</b> fast-booting Alpine Firecracker VMs mirroring the data, storage, and network layout of production clusters so engineers and AI agents can validate changes deterministically without waiting on shared hardware.</li>
         <li><b>Upgrades:</b> node-group-aware session migration, detach/attach across node categories, cancel that leaves nothing behind, PTYs for k8s commands so retries don't orphan processes, monitoring data carried across Ceph migration.</li>
         <li><b>Reliability:</b> readiness controller plus a reporter DaemonSet checking Ceph, containerd and NIC speed, with liveness alerts and a runbook; a gate that catches NICs stuck on downgraded PCIe links; registry backends pulled from rotation when storage stalls; RCAs for filling volumes, NFS mount hangs and unreachable artifact stores.</li>
-        <li><b>GPUs:</b> GPU operator upgrade test plan, NVSentinel in monitor mode, ARM64 worker fixes from the DGX Spark bring-up, multi-arch builds for Multus and the ping mesh, LLM prefill benchmarks, and an AMD vs NVIDIA operator mapping for the team.</li>
         <li><b>Writing:</b> 70+ wiki pages: proposals, scale-test reports, runbooks, and a guide to the mistakes AI makes when converting installers to Argo.</li>
       </ul>
     </details>
@@ -309,8 +307,9 @@
       <h3>Microsoft <span class="title">· Software Engineer II, Azure Arc</span></h3>
       <span class="when">Jul 2020 – Jul 2025</span>
     </div>
-    <p class="stack">Go · k8s · C# / .NET · PowerShell · Azure · VMware · Prometheus / Grafana</p>
+    <p class="stack">Go · k8s · C# / .NET · PowerShell · Azure · VMware · DuckDB · Prometheus / Grafana</p>
     <ul class="points">
+      <li><b>Azure Migrate Software Classification</b> (LLMs, 4 mos): helped launch Azure Migrate Modernization via an offline DuckDB dataset for fast iteration on noise removal, name generalization, and categorization.</li>
       <li>Core dev on the <b>k8s operator behind Azure Arc for VMware and SCVMM</b>, first commit to <b>GA (Nov 2023)</b>. Inventory sync 36 → 9 min; guest-agent install failures halved via SSH/WinRM fallbacks.</li>
       <li>Onboarded 30+ customers (2,000+ VMs), success <b>65% → 92%</b>. Fixed vCenter session leak <a href="https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/pull/2235">upstream in CAPV</a>; owned the <a href="https://github.com/Azure/azure-cli-extensions/tree/main/src/connectedvmware">Azure CLI extensions</a> and onboarding scripts; mentored two interns.</li>
     </ul>
@@ -388,14 +387,14 @@
     <dt>Languages</dt>
     <dd>Go, Rust, TypeScript, C#, PowerShell, Python</dd>
     <dt>Platform</dt>
-    <dd>Kubernetes (k8s), Helm, Argo CD, Envoy, Ceph, Prometheus, Grafana, Azure</dd>
+    <dd>Kubernetes (k8s), Helm, Argo CD, Ceph, Firecracker, Prometheus, Grafana, Azure</dd>
     <dt>Tooling</dt>
     <dd>Claude Code, Codex, Astro, React, Vue, Node, Bun, VSCode extensions</dd>
     <dt>Certs</dt>
     <dd>Cisco CCNA Routing &amp; Switching, CCENT</dd>
   </dl>
 
-  <footer>PDF is generated from this page. Last updated Nov 2026.</footer>
+  <footer>PDF is generated from this page. Last updated Dec 2026.</footer>
 </main>
 <script>
   // Build-time hooks only (scripts/build-pdf.ts). Visitors never hit these paths.

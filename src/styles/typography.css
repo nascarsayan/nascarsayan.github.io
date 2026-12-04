@@ -1,0 +1,9 @@
+:root {
+  --font-family: 'Albert Sans Variable', system-ui, sans-serif;
+  --font-family-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-mono: var(--font-family-mono);
+  --font-sans: var(--font-family);
+  --font-weight-light: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+}

@@ -19,7 +19,7 @@ const extra = (r: SiteRoute) => (r.kind === 'standalone' ? 'app' : r.readMin ? `
 <ul role="list" class="list">
   {routes.map((r) => (
     <li>
-      <a class="row" href={routeHref(r)} data-sound-hover="risingPops" title={r.description} {...(r.kind === 'standalone' ? { target: '_blank', rel: 'noopener' } : {})}>
+      <a class="row" href={routeHref(r)} title={r.description} {...(r.kind === 'standalone' ? { target: '_blank', rel: 'noopener' } : {})}>
         <span class="title">{r.title}</span>
         <span class="meta">
           <time datetime={r.updated}>{fmt(r.updated)}</time>

@@ -1,0 +1,187 @@
+---
+/**
+ * Compact flow diagram: one lane per path, small boxes joined by arrows.
+ * Boxes are one line (optional second, smaller line). A chain too long for the
+ * width snakes: row 1 left to right, a turn arrow down, row 2 right to left, and
+ * so on, so the arrows never jump across lines.
+ *
+ *   <Flow
+ *     legend={{ fake: 'fake (PR)', real: 'real, unchanged' }}
+ *     lanes={[
+ *       { label: 'GPU devices', steps: [
+ *         { t: 'profile.json', k: 'fake' },
+ *         { t: 'AMD DRA driver', s: 'v1.0.1', k: 'real' },
+ *         { t: 'taint infra-not-ready', k: 'out' },
+ *       ] },
+ *       // A layer instead of a chain: boxes side by side, no arrows, and a
+ *       // labelled arrow down to the next lane.
+ *       { label: 'Consumers', set: true, down: 'call NVML', steps: [...] },
+ *     ]}
+ *   />
+ *
+ * k (kind): fake | real | out (the result) | plain. A step with `or: [...]` shows
+ * alternatives stacked in one slot (two sources feeding the same next box).
+ */
+import './tones.css';
+
+type Kind = 'fake' | 'real' | 'out' | 'plain';
+interface Box { t: string; s?: string; k?: Kind; href?: string }
+interface Step extends Partial<Box> { or?: Box[] }
+interface Lane { label?: string; steps: Step[]; set?: boolean; down?: string }
+interface Props { lanes: Lane[]; legend?: Partial<Record<Kind, string>>; caption?: string }
+const { lanes, legend, caption } = Astro.props;
+const TONE: Record<Kind, string> = { fake: 'tone-warn', real: 'tone-good', out: 'tone-primary', plain: 'tone-neutral' };
+---
+
+<figure class="fl">
+  {legend && (
+    <div class="fl-legend">
+      {(Object.entries(legend) as [Kind, string][]).map(([k, label]) => <span class:list={['fl-key', TONE[k]]}>{label}</span>)}
+    </div>
+  )}
+  <div class="fl-lanes">
+    {lanes.map((lane) => (
+      <section class:list={['fl-lane', { 'has-down': lane.down }]}>
+        {lane.label && <p class="fl-label">{lane.label}</p>}
+        <div class:list={['fl-chain', { 'fl-set': lane.set }]} data-fl-chain={lane.set ? undefined : ''}>
+          {lane.steps.map((st) => (
+            <div class="fl-step">
+              {(st.or ?? [st as Box]).map((b) => {
+                const Tag = b.href ? 'a' : 'span';
+                return (
+                  <Tag class:list={['fl-box', TONE[b.k ?? 'plain']]} href={b.href}>
+                    <span class="fl-t">{b.t}</span>
+                    {b.s && <span class="fl-s">{b.s}</span>}
+                  </Tag>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        {lane.down && <p class="fl-down"><span class="fl-down-arrow" aria-hidden="true"></span>{lane.down}</p>}
+      </section>
+    ))}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .fl { margin: 18px 0; font-size: 0.8rem; line-height: 1.25; --fl-ink: var(--color-gray-700); --fl-arrow: 22px; }
+  .fl-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 8px; color: var(--color-muted); font-size: 0.75rem; }
+  .fl-key { display: inline-flex; align-items: center; gap: 5px; }
+  .fl-key::before { content: ''; width: 10px; height: 10px; border-radius: 0; background: var(--t-bg); box-shadow: inset 0 0 0 1px var(--t-fg); }
+  /* Lane label above its chain, so the chain gets the full width. */
+  .fl-lanes { display: flex; flex-direction: column; gap: 8px; }
+  .fl-lane { display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; border-bottom: 1px dashed var(--color-gray-100); }
+  .fl-lane:last-child, .fl-lane.has-down { border-bottom: 0; padding-bottom: 0; }
+  .fl-label { margin: 0; color: var(--color-muted); font-size: 0.7rem; letter-spacing: 0.4px; text-transform: uppercase; }
+  .fl-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+  .fl-set { gap: 4px 6px; }
+  .fl-step { display: inline-flex; flex-direction: column; gap: 2px; }
+  .fl-box { display: flex; flex-direction: column; padding: 2px 7px; border-radius: 0; background: var(--t-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t-fg) 45%, transparent); color: var(--color-text); text-decoration: none; }
+  a.fl-box:hover { box-shadow: inset 0 0 0 1px var(--t-fg); }
+  .fl-t { font-family: var(--font-family-mono); font-size: 0.75rem; white-space: nowrap; }
+  .fl-s { font-size: 0.68rem; color: var(--color-gray-700); }
+  .tone-primary.fl-box .fl-t { color: var(--t-fg); font-weight: var(--font-weight-medium); }
+  figcaption { margin-top: 8px; font-size: 0.8rem; color: var(--color-muted); }
+
+  /* Arrow head (mask), drawn in --fl-ink. */
+  .fl :is(.fl-chain:not(.fl-set):not(.is-packed) > .fl-step + .fl-step, .fl-arr, .fl-turn, .fl-down-arrow) { --head: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 5l-4.5 3.5'/%3E%3C/svg%3E"); }
+
+  /* Before packing (or without script): a short arrow before every step but the first; it wraps with its box. */
+  .fl-chain:not(.fl-set):not(.is-packed) > .fl-step + .fl-step { position: relative; padding-left: var(--fl-arrow); }
+  .fl-chain:not(.fl-set):not(.is-packed) > .fl-step + .fl-step::before,
+  .fl-chain:not(.fl-set):not(.is-packed) > .fl-step + .fl-step::after { content: ''; position: absolute; top: 50%; background: var(--fl-ink); }
+  .fl-chain:not(.fl-set):not(.is-packed) > .fl-step + .fl-step::before { left: 4px; width: 12px; height: 2px; margin-top: -1px; border-radius: 0; }
+  .fl-chain:not(.fl-set):not(.is-packed) > .fl-step + .fl-step::after { left: 10px; width: 8px; height: 10px; margin-top: -5px; mask: var(--head) center / contain no-repeat; }
+
+  /* Layer connector: arrow down with its label. */
+  .fl-down { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px 14px; color: var(--color-muted); font-size: 0.72rem; }
+  .fl-down-arrow { position: relative; flex: none; width: 10px; height: 18px; }
+  .fl-down-arrow::before, .fl-down-arrow::after { content: ''; position: absolute; left: 50%; background: var(--fl-ink); }
+  .fl-down-arrow::before { top: 0; bottom: 5px; width: 2px; margin-left: -1px; border-radius: 0; }
+  .fl-down-arrow::after { bottom: 0; width: 10px; height: 8px; margin-left: -5px; mask: var(--head) center / contain no-repeat; transform: rotate(90deg); }
+
+  @media (max-width: 640px) {
+    .fl-t { white-space: normal; overflow-wrap: anywhere; }
+  }
+</style>
+
+<style is:global>
+  /* Packed (script-made rows, arrows and turns: global, since scoped styles miss
+     elements created at runtime). Rows snake; each row is offset (margin from the
+     script) so it starts under the previous row's last box, where the turn drops. */
+  .fl .fl-chain.is-packed { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .fl .fl-row { display: flex; align-items: center; }
+  .fl .fl-row.is-rev { flex-direction: row-reverse; }
+  .fl .fl-arr { position: relative; flex: 0 0 var(--fl-arrow); align-self: stretch; }
+  .fl .fl-arr::before, .fl .fl-arr::after { content: ''; position: absolute; top: 50%; background: var(--fl-ink); }
+  .fl .fl-arr::before { left: 4px; right: 6px; height: 2px; margin-top: -1px; border-radius: 0; }
+  .fl .fl-arr::after { right: 4px; width: 8px; height: 10px; margin-top: -5px; mask: var(--head) center / contain no-repeat; }
+  .fl .fl-row.is-rev .fl-arr { transform: scaleX(-1); }
+  .fl .fl-turn { position: relative; height: 16px; }
+  .fl .fl-turn::before, .fl .fl-turn::after { content: ''; position: absolute; left: var(--x); background: var(--fl-ink); }
+  .fl .fl-turn::before { top: 0; bottom: 5px; width: 2px; margin-left: -1px; border-radius: 0; }
+  .fl .fl-turn::after { bottom: 0; width: 10px; height: 8px; margin-left: -5px; mask: var(--head) center / contain no-repeat; transform: rotate(90deg); }
+  .fl :is(.fl-arr, .fl-turn) { --head: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 5l-4.5 3.5'/%3E%3C/svg%3E"); }
+</style>
+
+<script>
+  // Snake long chains: pack steps greedily into rows of the chain's width; odd rows
+  // run right to left; a turn arrow joins each row end to the next row's first box.
+  const ARROW = 22; // px, matches --fl-arrow
+  const pack = (chain: HTMLElement) => {
+    const w = chain.clientWidth;
+    if (!w || Number(chain.dataset.w) === w) return;
+    chain.dataset.w = String(w);
+    const steps = [...chain.querySelectorAll<HTMLElement>('.fl-step')];
+    chain.classList.remove('is-packed');
+    chain.replaceChildren(...steps);
+    const base = steps.map((s, i) => s.getBoundingClientRect().width - (i ? ARROW : 0));
+    if (base.reduce((a, b) => a + b, 0) + ARROW * (base.length - 1) <= w) return; // one line: plain layout
+    // Rows keep short arrows. Each row starts under the previous row's last box:
+    // even rows run right from `at` (left edge), odd rows run left from `at` (right edge).
+    type Row = { items: number[]; rev: boolean; at: number; turn: number };
+    const rows: Row[] = [];
+    let i = 0, rev = false, at = 0;
+    while (i < base.length) {
+      const cap = rev ? at : w - at;
+      const items = [i];
+      let used = base[i++];
+      while (i < base.length && used + ARROW + base[i] <= cap) { used += ARROW + base[i]; items.push(i++); }
+      const last = base[items.at(-1)!];
+      const turn = rev ? at - used + last / 2 : at + used - last / 2; // centre of the row's last box
+      rows.push({ items, rev, at, turn });
+      if (i < base.length) {
+        const first = base[i];
+        rev = !rev;
+        at = rev ? Math.min(w, Math.max(first, turn + first / 2)) : Math.max(0, Math.min(w - first, turn - first / 2));
+      }
+    }
+    chain.classList.add('is-packed');
+    const out: HTMLElement[] = [];
+    rows.forEach((r, ri) => {
+      const row = document.createElement('div');
+      row.className = 'fl-row';
+      if (r.rev) { row.classList.add('is-rev'); row.style.marginRight = `${w - r.at}px`; }
+      else row.style.marginLeft = `${r.at}px`;
+      r.items.forEach((k, j) => {
+        if (j) { const a = document.createElement('span'); a.className = 'fl-arr'; a.setAttribute('aria-hidden', 'true'); row.append(a); }
+        row.append(steps[k]);
+      });
+      out.push(row);
+      if (ri < rows.length - 1) {
+        const t = document.createElement('div');
+        t.className = 'fl-turn';
+        t.setAttribute('aria-hidden', 'true');
+        t.style.setProperty('--x', `${r.turn}px`);
+        out.push(t);
+      }
+    });
+    chain.replaceChildren(...out);
+  };
+  const chains = [...document.querySelectorAll<HTMLElement>('[data-fl-chain]')];
+  const ro = new ResizeObserver((es) => es.forEach((e) => pack(e.target as HTMLElement)));
+  chains.forEach((c) => ro.observe(c));
+  document.fonts?.ready.then(() => chains.forEach((c) => { delete c.dataset.w; pack(c); }));
+</script>
